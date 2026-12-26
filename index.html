@@ -660,6 +660,13 @@ button.primary:active{transform:scale(.98)}
 /* Kash: no logo next to the title */
 header h1::before{content:none!important;display:none!important}
 header h1{gap:0}
+/* Overall section: sport picker in the form and a sport tag on each bet */
+.fsp{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--field);grid-column:1/-1}
+.fsp[hidden]{display:none}
+.fsp button{border:0;background:none;border-radius:8px;min-height:32px;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.fsp button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+.spi{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--mut);margin:0 6px 4px 0;vertical-align:middle}
+.spi svg.i{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -710,6 +717,7 @@ header h1{gap:0}
  <section id="v-bets">
   <form class="card" id="f" autocomplete="off">
    <h2 id="f-title">New bet</h2>
+   <div class="fsp" id="f-sp" role="group" aria-label="Sport for this bet" hidden><button type="button" data-fs="football" aria-pressed="true">Football</button><button type="button" data-fs="nba" aria-pressed="false">NBA</button></div>
    <div class="type" id="btype" role="group" aria-label="Bet type">
     <button type="button" data-n="1" aria-pressed="true">Single</button><button type="button" data-n="2" aria-pressed="false">Double</button><button type="button" data-n="3" aria-pressed="false">Treble</button>
    </div>
@@ -759,7 +767,7 @@ header h1{gap:0}
  <button type="button" class="fm-i fm-t" id="fm-t" aria-expanded="false" aria-label="Sections menu"><span class="ic"><span class="cur" id="fm-cur"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5z"/><path d="M12 7.5V3M16.3 10.6l4.3-1.4M14.7 15.6l2.7 3.7M9.3 15.6l-2.7 3.7M7.7 10.6L3.4 9.2"/></svg></span><span class="x"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span></button>
  <button type="button" class="fm-i" data-s="football" style="--k:1" aria-label="Football"><span class="ic"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5z"/><path d="M12 7.5V3M16.3 10.6l4.3-1.4M14.7 15.6l2.7 3.7M9.3 15.6l-2.7 3.7M7.7 10.6L3.4 9.2"/></svg></span><em>Football <b id="fm-football"></b></em></button>
  <button type="button" class="fm-i" data-s="nba" style="--k:2" aria-label="NBA"><span class="ic"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M5.6 18.4L18.4 5.6"/><path d="M12 3a9 9 0 0 0 9 9M3 12a9 9 0 0 1 9 9"/></svg></span><em>NBA <b id="fm-nba"></b></em></button>
- <button type="button" class="fm-i" data-o="all" style="--k:3" aria-label="Overall units" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><em>Overall <b id="fm-all"></b></em></button>
+ <button type="button" class="fm-i" data-s="all" style="--k:3" aria-label="Overall" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><em>Overall <b id="fm-all"></b></em></button>
  <button type="button" class="fm-i" data-o="set" style="--k:4" aria-label="Settings" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><em>Settings</em></button>
  <div class="fm-p" id="fm-p" hidden></div>
 </div>
@@ -811,10 +819,11 @@ function stats(list){
  for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}if(!b.free)staked+=b.stake;pl+=profit(b)}
  return{n:list.length,won,lost,open,staked,pl,roi:staked?pl/staked*100:0,wr:won+lost?won/(won+lost)*100:0};
 }
-let sport=localStorage.getItem('bt_sport')==='nba'?'nba':'football';
+let sport=(v=>v==='nba'||v==='all'?v:'football')(localStorage.getItem('bt_sport')),fsp='football';
 const SPORTS={football:'Football',nba:'NBA'};
-const SICON={football:`<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5z"/><path d="M12 7.5V3M16.3 10.6l4.3-1.4M14.7 15.6l2.7 3.7M9.3 15.6l-2.7 3.7M7.7 10.6L3.4 9.2"/></svg>`,nba:`<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M5.6 18.4L18.4 5.6"/><path d="M12 3a9 9 0 0 0 9 9M3 12a9 9 0 0 1 9 9"/></svg>`};
-const mine=()=>[...bets.values()].filter(x=>x.sport===sport);
+const SICON={all:`<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>`,football:`<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5z"/><path d="M12 7.5V3M16.3 10.6l4.3-1.4M14.7 15.6l2.7 3.7M9.3 15.6l-2.7 3.7M7.7 10.6L3.4 9.2"/></svg>`,nba:`<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M5.6 18.4L18.4 5.6"/><path d="M12 3a9 9 0 0 0 9 9M3 12a9 9 0 0 1 9 9"/></svg>`};
+const mine=()=>sport==='all'?[...bets.values()]:[...bets.values()].filter(x=>x.sport===sport);
+const LBL=s=>s==='all'?'Overall':SPORTS[s];
 const inRange=(a,b)=>mine().filter(x=>x.date>=a&&x.date<=b);
 
 /* ---------- data ---------- */
@@ -886,7 +895,7 @@ function preview(){
  if(ok){t+=fr?` · Returns <b>${uS(s*(o-1))}</b> (${gbp(s*(o-1)*unit)}) if it wins, all profit`:` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
  $('f-prev').innerHTML=t;
 }
-function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-title').textContent='New bet';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;$('f-del').hidden=true;disarm();drawLegs([]);markEditing()}
+function resetForm(){editing=null;$('f-sp').hidden=sport!=='all';legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-title').textContent='New bet';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;$('f-del').hidden=true;disarm();drawLegs([]);markEditing()}
 $('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{
@@ -895,7 +904,7 @@ $('f').addEventListener('submit',e=>{
  const o=parseFloat(F.odds.value);
  if(!d||!(s>0)||!(o>=1.01)||legs.some(l=>!l.pick))return;
  const old=editing&&bets.get(editing);
- bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,free:F.free.checked,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:sport});
+ bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,free:F.free.checked,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:(sport==='all'?fsp:sport)});
  resetForm();document.querySelector('.lp')?.focus();
 });
 $('f-cancel').addEventListener('click',resetForm);
@@ -933,7 +942,7 @@ function renderBets(){
    const r=ret(b),rc=b.result==='won'?'pos':b.result==='lost'?'neg':'',multi=b.legs.length>1;
    const legsH=b.legs.map(l=>`<span class="lg${l.void?' void':''}"${l.void?' title="Void"':''}><span class="ln">${esc(l.pick)}</span>${multi&&l.odds>=1.01?`<span class="lo2">@${odds2(l.odds)}</span>`:''}</span>`).join('');
    return `<tr class="bet ${b.result||''}${editing===b.id?' editing':''}" data-id="${esc(b.id)}">
-<td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
+<td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${sport==='all'?`<span class="spi" title="${SPORTS[b.sport]}">${SICON[b.sport]}${SPORTS[b.sport]}</span>`:''}${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
 <td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${b.free?'<span class="free">Free bet</span>':gbp(b.stake*unit)}</span></td>
 <td class="c-od r" data-l="Odds"><span class="v">${multi?odds2(b.odds):trim(b.odds)}</span></td>
 <td class="c-re r" data-l="${b.result?'Return':'To return'}"><span class="v ${rc}">${uS(r)}</span><span class="s">${gbp(r*unit)}</span></td>
@@ -952,7 +961,7 @@ $('rows').addEventListener('click',e=>{
  if(e.target.closest('[data-edit]')){
   editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;F.free.checked=!!b.free;legCount=b.legs.length;
   drawLegs(b.legs.map(l=>({pick:l.pick,void:!!l.void})));
-  $('f-title').textContent='Edit bet';$('f-go').textContent='Save changes';$('f-cancel').hidden=false;disarm();$('f-del').hidden=false;markEditing();{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
+  $('f-title').textContent='Edit bet';$('f-sp').hidden=true;$('f-go').textContent='Save changes';$('f-cancel').hidden=false;disarm();$('f-del').hidden=false;markEditing();{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
   if(!wide.matches)$('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
  }
 });
@@ -966,7 +975,7 @@ function renderChart(y,m,n){
  for(let d=1;d<=n;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`;const st=stats(inRange(k,k));if(st.won+st.lost)any=true;run+=st.pl;days.push(run);dpl.push({pl:st.pl,n:st.won+st.lost})}
  const cut=(y===new Date().getFullYear()&&m===new Date().getMonth())?new Date().getDate():n;
  const pts=days.slice(0,Math.max(cut,1));
- const head=`<div class="ch"><span>${SPORTS[sport]} units, ${MONTHS[m]}</span><b class="${cls(run)}">${uSign(run)}</b></div>`;
+ const head=`<div class="ch"><span>${sport==='all'?'Overall':SPORTS[sport]} units, ${MONTHS[m]}</span><b class="${cls(run)}">${uSign(run)}</b></div>`;
  if(!any){CH=null;$('chart').innerHTML=head+'<div class="none">No settled bets this month yet</div>';return}
  let lo=Math.min(0,...pts),hi=Math.max(0,...pts);if(hi-lo<1){hi+=.5;lo-=.5}
  const step=niceStep(hi-lo);lo=Math.floor(lo/step-1e-9)*step;hi=Math.ceil(hi/step+1e-9)*step;
@@ -1062,7 +1071,7 @@ function renderSport(){
 }
 /* ---------- side menu (fluid menu: Football, NBA, Overall) ---------- */
 function renderFm(){
- $('fm-cur').innerHTML=SICON[sport];$('fm-t').title=SPORTS[sport]+' (tap to switch)';
+ $('fm-cur').innerHTML=SICON[sport];$('fm-t').title=LBL(sport)+' (tap to switch)';$('f-sp').hidden=sport!=='all'||!!editing;for(const x of document.querySelectorAll('#f-sp [data-fs]'))x.setAttribute('aria-pressed',x.dataset.fs===fsp);
  for(const b of document.querySelectorAll('#fm [data-s]'))b.setAttribute('aria-pressed',b.dataset.s===sport);
  const all=[...bets.values()],tot=stats(all);
  for(const k of Object.keys(SPORTS)){const st=stats(all.filter(x=>x.sport===k)),el=$('fm-'+k);el.textContent=st.won+st.lost?uSign(st.pl):'';el.className=cls(st.pl)}
@@ -1083,7 +1092,7 @@ function fmOpen(on){$('fm').dataset.open=on;$('fm-t').setAttribute('aria-expande
 $('fm').addEventListener('click',e=>{
  const b=e.target.closest('.fm-i');if(!b)return;
  if(b.id==='fm-t'){fmOpen($('fm').dataset.open!=='true');return}
- if(b.dataset.s){const t=document.querySelector(`#sport [data-s="${b.dataset.s}"]`);if(t)t.click();fmOpen(false);return}
+ if(b.dataset.s){setSport(b.dataset.s);fmOpen(false);return}
  if(b.dataset.o){const P=$('fm-p'),same=!P.hidden&&P.dataset.mode===b.dataset.o;
   for(const x of document.querySelectorAll('#fm [data-o]'))x.setAttribute('aria-pressed',false);
   if(same){P.hidden=true;return}
@@ -1096,7 +1105,9 @@ $('fm-p').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t
  place();W.addEventListener('change',place)}
 document.addEventListener('click',e=>{if($('fm').dataset.open==='true'&&!e.target.closest('#fm'))fmOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fm').dataset.open==='true'){fmOpen(false);$('fm-t').focus()}});
-$('sport').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;localStorage.setItem('bt_sport',sport);if(editing)resetForm();armed=null;render()});
+function setSport(v){if(v===sport)return;sport=v;localStorage.setItem('bt_sport',sport);if(editing)resetForm();armed=null;render()}
+$('sport').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSport(b.dataset.s)});
+$('f-sp').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;fsp=b.dataset.fs;for(const x of document.querySelectorAll('#f-sp [data-fs]'))x.setAttribute('aria-pressed',x.dataset.fs===fsp)});
 $('f-move').addEventListener('click',()=>{const b=editing&&bets.get(editing);if(!b)return;const to=$('f-move').dataset.to;resetForm();put({...b,sport:to})});
 function render(){
  renderSport();
