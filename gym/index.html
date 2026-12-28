@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym tracker</title>
+<meta name="description" content="Track weekly lifts and runs, and see strength change for each muscle.">
+<meta name="theme-color" content="#111b21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>try{if((localStorage.getItem("gt_theme")||localStorage.getItem("bt_theme"))==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="login" id="login" hidden><div class="panel">
+ <h1>Gym tracker</h1><p class="mut">Use the same email and password as your bet tracker.</p>
+ <form id="pw-form">
+  <label class="f">Email <input name="email" type="email" autocomplete="email" required></label>
+  <label class="f">Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <label class="chk"><input name="remember" type="checkbox"> Remember me for 14 days</label>
+  <button class="btn main" type="submit">Log in</button>
+ </form>
+ <form id="code-form" hidden>
+  <p id="code-to"></p>
+  <label class="f">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+  <button class="btn main" type="submit">Verify</button>
+  <div class="row"><button class="btn quiet" type="button" id="resend">Send a new code</button><button class="btn quiet" type="button" id="code-back">Back</button></div>
+ </form>
+ <p class="err" id="l-err" role="alert" hidden></p>
+</div></section>
+<div id="app" hidden>
+<header><div class="wrap">
+ <h1>Gym tracker</h1>
+ <nav aria-label="Sections">
+  <a href="#body">Body</a><a href="#workouts">Workouts</a><a href="#runs">Runs</a>
+ </nav>
+ <button class="btn" id="open-settings" type="button">Settings</button>
+</div></header>
+<p class="wrap small mut" id="sync" role="status" style="padding-top:12px" hidden></p>
+<main class="wrap" id="view"></main>
+</div>
+<dialog id="settings" aria-labelledby="set-h"></dialog>
+<div id="tip" role="status" hidden></div>
+<script src="supabase.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
