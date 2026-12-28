@@ -9,6 +9,7 @@ export const weekOf=(start,s)=>Math.floor((utc(s)-utc(start))/DAY/7)+1;
 
 export const validSet=(ex,s)=>!!s&&s.r>0&&(s.w>0||!!ex.body);
 
+// The strongest set only: weaker sets after it change nothing, and dropsets are never counted.
 // Estimated one-rep max (Epley). Three seconds under load counts as one rep for timed lifts.
 export function score(ex,s,bw){
  if(!validSet(ex,s))return 0;
@@ -17,7 +18,7 @@ export function score(ex,s,bw){
 }
 export function best(ex,sets,bw){
  let b=null;
- for(const s of sets||[]){const v=score(ex,s,bw);if(v>0&&(!b||v>b.v))b={v,w:s.w||0,r:s.r}}
+ for(const s of sets||[]){if(s.drop)continue;const v=score(ex,s,bw);if(v>0&&(!b||v>b.v))b={v,w:s.w||0,r:s.r}}
  return b;
 }
 export const isEndurance=(state,date)=>(state.endurance||[]).includes(date);

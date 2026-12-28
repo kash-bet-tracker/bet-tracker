@@ -28,7 +28,7 @@ function clean(d){
  const known=id=>Object.hasOwn(EXERCISES,id)||Object.hasOwn(s.custom,id);
  for(const[k,l]of Object.entries(obj(d.days)))if(DAYS[k]&&Array.isArray(l))s.days[k]=l.filter(known);
  for(const[k,l]of Object.entries(obj(d.logs)))if(iso.test(k))for(const[id,sets]of Object.entries(obj(l)))
-  if(known(id)&&Array.isArray(sets))(s.logs[k]??={})[id]=sets.map(x=>({w:num(x?.w),r:num(x?.r)}));
+  if(known(id)&&Array.isArray(sets))(s.logs[k]??={})[id]=sets.map(x=>({w:num(x?.w),r:num(x?.r),...(x?.drop?{drop:true}:{})}));
  if(Array.isArray(d.runs))s.runs=d.runs.filter(r=>r&&iso.test(r.date)&&num(r.km)&&num(r.sec)).map((r,i)=>({id:/^\w+$/.test(r.id)?r.id:'r'+i,date:r.date,km:num(r.km),sec:num(r.sec)}));
  if(Array.isArray(d.core))s.core=[...new Set(d.core.filter(x=>iso.test(x)))];
  if(Array.isArray(d.endurance))s.endurance=[...new Set(d.endurance.filter(x=>iso.test(x)))].sort();
@@ -165,7 +165,7 @@ function figure(which,picked){
   ${paths(l,`class="skin" fill="url(#${id('m')})"`)}${l.map(d=>`<path fill="url(#${id('f-'+m+'-'+half(d))})" d="${d}"/>`).join('')}${paths(l,'class="glow"')}</g>`).join('')}
  </svg><figcaption>${which==='front'?'Front':'Back'}</figcaption></figure>`;
 }
-const CALC='Strength is your estimated one-rep max, worked out from the weight and reps of your best set each week. Endurance sessions are left out.';
+const CALC='Strength is your estimated one-rep max, worked out from your strongest set each week. Weaker sets and dropsets never lower it. Endurance sessions are left out.';
 const enduranceOnly=m=>liftsFor(m).some(([id,ex])=>liftWeeks(state,ex,id,true).length);
 function muscleText(pts,m){
  if(!pts.length)return{v:enduranceOnly(m)?'Endurance':'Not logged',c:'mut'};
@@ -259,13 +259,20 @@ function workoutsView(){
   save();render();
  };
 }
+// The rows shown for an exercise. A dropset sits under the set it follows, so it takes no set number of its own.
+function setRows(sets){
+ const out=sets.map(s=>({...s}));let n=0,d=0;
+ for(let have=out.filter(s=>!s.drop).length;have<USUAL_SETS;have++)out.push({w:null,r:null});
+ return out.map(s=>{if(s.drop)d++;else{n++;d=0}return{...s,n,d,key:n+'.'+d}});
+}
+const setList=(ex,sets)=>sets.map((s,i)=>(i?', ':'')+(s.drop?'drop ':'')+setText(ex,s)).join('');
 function exCard(id,ex,planned){
- const last=lastLog(id,ex,day),sets=state.logs[day]?.[id]||[],rows=Math.max(USUAL_SETS,sets.length),kg=ex.body?'+ kg':'kg',rep=ex.timed?'seconds':'reps';
+ const last=lastLog(id,ex,day),sets=state.logs[day]?.[id]||[],rows=setRows(sets),before=last?Object.fromEntries(setRows(last.sets).map(s=>[s.key,s])):{},kg=ex.body?'+ kg':'kg',rep=ex.timed?'seconds':'reps';
  return `<article class="ex" data-id="${id}"><h3>${esc(ex.name)}</h3>
- <p class="last num">${last?`${fmtDate(last.date,{weekday:'short',day:'numeric',month:'short'})}: ${last.sets.map(s=>setText(ex,s)).join(', ')}`:ex.body&&!ex.timed?'First time. Leave kg blank for bodyweight only.':'First time'}</p>
+ <p class="last num">${last?`${fmtDate(last.date,{weekday:'short',day:'numeric',month:'short'})}: ${setList(ex,last.sets)}`:ex.body&&!ex.timed?'First time. Leave kg blank for bodyweight only.':'First time'}</p>
  <div class="sets"><span class="h">Set</span><span class="h" style="text-align:center">${kg}</span><span class="h" style="text-align:center">${rep}</span><span></span>
- ${Array.from({length:rows},(_,i)=>{const s=sets[i]||{},p=last?.sets[i];return `<span class="n">${i+1}</span><input data-i="${i}" data-k="w" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(ex.name)} set ${i+1} weight in kg" value="${s.w??''}" placeholder="${p?.w??''}"><input data-i="${i}" data-k="r" type="text" inputmode="numeric" autocomplete="off" aria-label="${esc(ex.name)} set ${i+1} ${rep}" value="${s.r??''}" placeholder="${p?.r??''}"><button type="button" class="del" data-del="${i}" aria-label="Remove set ${i+1}">×</button>`}).join('')}</div>
- <div class="foot"><button type="button" class="btn quiet" data-a="add">Add set</button>${last&&!sets.some(s=>s.r)?'<button type="button" class="btn quiet" data-a="copy">Same as last time</button>':''}${planned?'<button type="button" class="btn quiet" data-a="drop">Remove from plan</button>':''}</div>
+ ${rows.map((s,i)=>{const p=before[s.key],nm=s.drop?`set ${s.n} dropset ${s.d}`:`set ${s.n}`;return `<span class="n ${s.drop?'drop':''}">${s.drop?'Drop':s.n}</span><input data-i="${i}" data-k="w" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(ex.name)} ${nm} weight in kg" value="${s.w??''}" placeholder="${p?.w??''}"><input data-i="${i}" data-k="r" type="text" inputmode="numeric" autocomplete="off" aria-label="${esc(ex.name)} ${nm} ${rep}" value="${s.r??''}" placeholder="${p?.r??''}"><button type="button" class="del" data-del="${i}" aria-label="Remove ${nm}">×</button>`}).join('')}</div>
+ <div class="foot"><button type="button" class="btn quiet" data-a="add">Add set</button><button type="button" class="btn quiet" data-a="dropset">Add dropset</button>${last&&!sets.some(s=>s.r)?'<button type="button" class="btn quiet" data-a="copy">Same as last time</button>':''}${planned?'<button type="button" class="btn quiet" data-a="drop">Remove from plan</button>':''}</div>
  <p class="res" role="status">${resText(id,ex)}</p></article>`;
 }
 function resText(id,ex){
@@ -278,9 +285,11 @@ function resText(id,ex){
 function bindEx(card){
  const id=card.dataset.id,ex=lib()[id];
  const redraw=()=>{const t=document.createElement('div');t.innerHTML=exCard(id,ex,planFor(weekday(day)).includes(id));const c=t.firstElementChild;card.replaceWith(c);bindEx(c);return c};
- const put=sets=>{while(sets.length&&sets.at(-1).w==null&&sets.at(-1).r==null&&!sets.at(-1).keep)sets.pop();
-  if(sets.length)(state.logs[day]??={})[id]=sets.map(({w,r})=>({w,r}));else if(state.logs[day]){delete state.logs[day][id];if(!Object.keys(state.logs[day]).length)delete state.logs[day]}save()};
+ const put=sets=>{while(sets.length&&sets.at(-1).w==null&&sets.at(-1).r==null&&!sets.at(-1).keep&&!sets.at(-1).drop)sets.pop();
+  if(sets.length)(state.logs[day]??={})[id]=sets.map(({w,r,drop})=>({w,r,...(drop?{drop:true}:{})}));else if(state.logs[day]){delete state.logs[day][id];if(!Object.keys(state.logs[day]).length)delete state.logs[day]}save()};
  const cur=()=>(state.logs[day]?.[id]||[]).map(s=>({...s}));
+ let at=-1; // the row last touched, so a dropset goes under the set you are on
+ $$('input',card).forEach(inp=>inp.onfocus=()=>{at=+inp.dataset.i});
  $$('input',card).forEach(inp=>inp.oninput=()=>{
   const raw=inp.value.trim().replace(',','.'),v=raw===''?null:Number(raw),bad=raw!==''&&(!Number.isFinite(v)||v<0||v>2000);
   inp.setAttribute('aria-invalid',bad);inp.style.borderColor=bad?'var(--down)':'';if(bad)return;
@@ -290,8 +299,16 @@ function bindEx(card){
  });
  card.onclick=e=>{
   const del=e.target.dataset.del,a=e.target.dataset.a;
-  if(del!=null){const s=cur();s.splice(+del,1);put(s);redraw()}
-  else if(a==='add'){const n=Math.max(USUAL_SETS,cur().length)+1,s=cur();while(s.length<n)s.push({w:null,r:null});s.at(-1).keep=true;put(s);$$('input[data-k=w]',redraw()).at(-1).focus()}
+  if(del!=null){const s=cur();s.splice(+del,1);
+   // a dropset left with no set above it becomes a set
+   if(s[0]?.drop)delete s[0].drop;
+   put(s);redraw();$(`.day[data-d="${day}"]`).classList.toggle('done',dayDone(day))}
+  else if(a==='add'){const s=setRows(cur());s.push({w:null,r:null});s.at(-1).keep=true;put(s);$$('input[data-k=w]',redraw()).at(-1).focus()}
+  else if(a==='dropset'){
+   const s=setRows(cur()),filled=x=>x.w!=null||x.r!=null;
+   let i=at<0||at>=s.length?s.length-1:at;while(i>0&&!filled(s[i]))i--;
+   i++;while(s[i]?.drop)i++;
+   s.splice(i,0,{w:null,r:null,drop:true});put(s);$(`input[data-i="${i}"][data-k=w]`,redraw()).focus()}
   else if(a==='copy'){put(lastLog(id,ex,day).sets.map(s=>({...s})));redraw();$(`.day[data-d="${day}"]`).classList.toggle('done',dayDone(day))}
   else if(a==='drop'){
    if(e.target.dataset.sure){const wd=weekday(day);state.days[wd]=planFor(wd).filter(x=>x!==id);save();render()}
