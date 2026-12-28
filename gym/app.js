@@ -323,6 +323,8 @@ function runsView(){
 }
 
 /* ---------- settings ---------- */
+const setBar=()=>$('meta[name=theme-color]').setAttribute('content',document.documentElement.classList.contains('light')?'#ffffff':'#000000');
+setBar();
 function openSettings(msg=''){
  const d=$('#settings'),light=document.documentElement.classList.contains('light');
  d.innerHTML=`<form method="dialog"><h2 id="set-h">Settings</h2>
@@ -336,7 +338,7 @@ function openSettings(msg=''){
  const f=$('form',d);
  f.start.onchange=()=>{if(f.start.value){state.start=f.start.value=mondayOf(f.start.value);save();week=nowWeek();render()}};
  f.bw.oninput=()=>{const raw=f.bw.value.trim().replace(',','.'),v=Number(raw);if(raw===''||(v>=30&&v<=300)){state.bw=raw===''?null:v;save();render()}};
- $$('[data-t]',d).forEach(b=>b.onclick=()=>{const l=b.dataset.t==='light';document.documentElement.classList.toggle('light',l);localStorage.setItem('gt_theme',b.dataset.t);$$('[data-t]',d).forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $$('[data-t]',d).forEach(b=>b.onclick=()=>{const l=b.dataset.t==='light';document.documentElement.classList.toggle('light',l);localStorage.setItem('bt_theme',b.dataset.t);setBar();$$('[data-t]',d).forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#dl').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.href=u;a.download=`gym-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e3)};
  $('#logout').onclick=logout;
  $('#ul').onclick=()=>$('#file').click();

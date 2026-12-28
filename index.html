@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bets">
-<title>Bet tracker</title>
+<meta name="apple-mobile-web-app-title" content="Kashtracks">
+<title>Kashtracks</title>
 <script>try{if(localStorage.getItem("bt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-<meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
+<meta name="description" content="Track your bets in units and your gym progress in one place.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ff9a3d' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -725,18 +725,44 @@ label input:focus,input:focus{border-color:var(--acc)!important;box-shadow:0 0 0
 html.light .sheet::before{display:block;opacity:.6}
 .sheet::before,html.light .sheet::before{display:none!important}
 .tablecard,.chart{box-shadow:0 -12px 34px -16px var(--glow)!important;border-top-color:color-mix(in srgb,var(--acc) 45%,var(--line))!important}
+
+/* ===== Kashtracks: Betting and Gym in one app. This block is the same in index.html and gym/style.css. ===== */
+@view-transition{navigation:auto}
+.ks{display:flex;flex:none;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.ks a{display:grid;place-items:center;min-height:28px;padding:0 14px;border-radius:999px;color:var(--mut);font-size:13px;font-weight:500;text-decoration:none}
+.ks a:hover{color:var(--ink)}
+.ks a[aria-current]{background:linear-gradient(#ffc27a,#ff9a3d 55%,#f07a1a);color:#000}
+/* the same header stays up while the login is checked, so switching doesn't flash an empty page */
+#boot:has(~#login:not([hidden])),#boot:has(~#app:not([hidden])){display:none}
+#boot p{margin:0;padding-top:24px;color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:640px){
+ header .wrap{flex-wrap:wrap!important;padding-top:8px;padding-bottom:8px}
+ .ks{order:9;flex:1 0 100%}
+ .ks a{flex:1;min-height:38px;font-size:14px}
+}
+/* the section switch is the pill, so Bets and Calendar become plain tabs beside it */
+@media(min-width:641px){
+ nav{background:none;border:0;padding:0;gap:4px}
+ nav button,nav button[aria-selected=true]{background:none;font-weight:500}
+ nav button[aria-selected=true]{color:var(--ink)}
+ nav button:hover{color:var(--ink)}
+}
+@media(min-width:1040px){header .ks{order:-1}}
+@media(min-width:641px) and (max-width:1039px){header .wrap{max-width:1160px;padding-left:24px;padding-right:24px;min-height:56px;gap:6px 14px}header h1,header .ks{order:-2}header nav{order:-1;margin-right:auto}header .unit{margin-left:0}}
+@media(max-width:640px){#boot h1{min-height:32px;display:flex;align-items:center}}
 </style>
 </head>
 <body>
+<div id="boot"><header><div class="wrap"><h1>Kashtracks</h1><div class="ks" role="navigation" aria-label="Trackers"><a href="./" aria-current="page">Betting</a><a href="gym/">Gym</a></div></div></header><p id="boot-msg" role="status"></p></div>
 
 <section class="login" id="login" hidden>
  <div class="hero">
-  <span class="pill"><b>Bet tracker</b><i aria-hidden="true"></i>Football and NBA, in units</span>
-  <h2 class="ttl">Every bet you place,<br>tracked to the unit</h2>
-  <p>Log your slips, mark them won or lost, and see your units by day, week and month.</p>
+  <span class="pill"><b>Kashtracks</b><i aria-hidden="true"></i>Betting and gym</span>
+  <h2 class="ttl">Your bets and training,<br>in one place</h2>
+  <p>See your units by day, week and month, and which muscles are getting stronger.</p>
  </div>
  <div class="card glow">
-  <h1>Bet tracker</h1>
+  <h1>Kashtracks</h1>
   <span class="badge">Log in or create an account</span>
   <div id="step-pw">
    <div class="type lt" role="group" aria-label="Account"><button type="button" id="m-in" aria-pressed="true">Log in</button><button type="button" id="m-up" aria-pressed="false">Create account</button></div>
@@ -757,14 +783,15 @@ html.light .sheet::before{display:block;opacity:.6}
    </form>
    <div class="links"><button type="button" class="lk" id="c-resend">Send a new code</button><button type="button" class="lk" id="c-back">Back</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:16px">Only you can see your bets</p>
+  <p class="note" style="text-align:center;margin-top:16px">Only you can see your bets and workouts</p>
  </div>
 </section>
 
 <div id="app" hidden>
 <header>
  <div class="wrap">
-  <h1>Bet tracker</h1>
+  <h1>Kashtracks</h1>
+  <div class="ks" role="navigation" aria-label="Trackers"><a href="./" aria-current="page">Betting</a><a href="gym/">Gym</a></div>
   <label class="unit" for="unitval" style="display:flex">1 unit = £ <input id="unitval" type="number" inputmode="decimal" min="0.01" step="0.01" value="5"></label>
   <button class="out" id="logout" type="button">Log out</button>
   <nav aria-label="Screens">
@@ -1163,7 +1190,7 @@ $('fm').addEventListener('click',e=>{
 });
 $('fm-p').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)setTheme(t.dataset.t)});
 /* on a wide screen the menu sits in the header, above the day totals, and opens to the right */
-{const W=matchMedia('(min-width:1040px)'),place=()=>{const fm=$('fm'),hw=document.querySelector('header .wrap');
+{const W=matchMedia('(min-width:1040px)'),place=()=>{const fm=$('fm'),hw=document.querySelector('#app header .wrap');
   if(W.matches){if(fm.parentNode!==hw)hw.appendChild(fm);fm.classList.add('h')}else{if(fm.parentNode===hw)document.querySelector('main').insertBefore(fm,document.querySelector('.quote'));fm.classList.remove('h')}};
  place();W.addEventListener('change',place)}
 document.addEventListener('click',e=>{if($('fm').dataset.open==='true'&&!e.target.closest('#fm'))fmOpen(false)});
@@ -1240,7 +1267,10 @@ async function check(session){
  if(pending)return;
  if(user&&user.id===session.user.id)return;
  const{data,error}=await sb.rpc('login_verified');
- if(!error&&data===true)setUser(session.user);
+ // no answer (bad signal, or leaving the page mid-check) is not a failed login: keep it and ask again
+ if(error){$('boot-msg').textContent='Could not connect. Trying again…';setTimeout(async()=>check((await sb.auth.getSession()).data.session),3000);return}
+ $('boot-msg').textContent='';
+ if(data===true)setUser(session.user);
  else{await sb.auth.signOut()}
 }
 sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>check(session),0)});

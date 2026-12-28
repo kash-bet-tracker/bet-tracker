@@ -3,29 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym tracker</title>
+<title>Kashtracks: Gym</title>
 <meta name="description" content="Track weekly lifts and runs, and see strength change for each muscle.">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gym">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-180.png">
-<script>try{if(localStorage.getItem("gt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<meta name="apple-mobile-web-app-title" content="Kashtracks">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ff9a3d' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>try{if(localStorage.getItem("bt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>@view-transition{navigation:auto}</style>
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
+<div id="boot"><header><div class="wrap"><h1>Kashtracks</h1><div class="ks" role="navigation" aria-label="Trackers"><a href="../">Betting</a><a href="./" aria-current="page">Gym</a></div></div></header></div>
 <section class="login" id="login" hidden><div class="hero">
- <h1>Gym tracker</h1><p>Use the same email and password as your bet tracker.</p><div class="frame panel">
+ <h1>Kashtracks</h1><p>One login for your bets and your gym.</p><div class="frame panel">
  <form id="pw-form">
   <label class="f">Email <input name="email" type="email" autocomplete="email" required></label>
   <label class="f">Password <input name="password" type="password" autocomplete="current-password" required></label>
   <label class="chk"><input name="remember" type="checkbox"> Remember me for 14 days</label>
   <button class="btn main" type="submit">Log in</button>
+  <a class="btn quiet" href="../">Create an account</a>
  </form>
  <form id="code-form" hidden>
   <p id="code-to"></p>
@@ -37,7 +40,8 @@
 </div></div></section>
 <div id="app" hidden>
 <header><div class="wrap">
- <h1>Gym tracker</h1>
+ <h1>Kashtracks</h1>
+ <div class="ks" role="navigation" aria-label="Trackers"><a href="../">Betting</a><a href="./" aria-current="page">Gym</a></div>
  <nav aria-label="Sections">
   <a href="#body">Body</a><a href="#workouts">Workouts</a><a href="#runs">Runs</a>
  </nav>
@@ -58,8 +62,8 @@
 <dialog id="settings" aria-labelledby="set-h"></dialog>
 <div id="tip" role="status" hidden></div>
 <!-- raise v on every change, here and above, so nobody gets a mix of old and new files -->
-<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=6","./body.js":"./body.js?v=6","./strength.js":"./strength.js?v=6","./sync.js":"./sync.js?v=6"}}</script>
+<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=7","./body.js":"./body.js?v=7","./strength.js":"./strength.js?v=7","./sync.js":"./sync.js?v=7"}}</script>
 <script src="supabase.js"></script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
