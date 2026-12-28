@@ -14,6 +14,7 @@ export const EXERCISES={
  pushup:{name:'Push-ups',m:['chest'],body:.64},
  barcurl:{name:'Straight bar curl',m:['biceps']},
  hammer:{name:'Single arm hammer curl',m:['biceps','forearms']},
+ preacher:{name:'Preacher curl',m:['biceps']},
  pullup:{name:'Weighted pull-ups',m:['back'],body:1},
  row:{name:'Rows',m:['back']},
  shrug:{name:'Shrugs',m:['traps']},
@@ -32,7 +33,7 @@ export const EXERCISES={
 
 // Keyed by weekday, 0 = Sunday.
 export const DAYS={
- 1:{title:'Chest and biceps',run:true,ex:['incline','fly','pushup','barcurl','hammer']},
+ 1:{title:'Chest and biceps',run:true,ex:['incline','fly','pushup','barcurl','hammer','preacher']},
  2:{title:'Back and triceps',run:false,ex:['pullup','row','shrug','pushdown','overhead','katana']},
  3:{title:'Legs and shoulders',run:true,ex:['calf','squat','bulgarian','iso','press','reardelt','lateral']},
  4:{title:'Rest day',run:false,ex:[]},
