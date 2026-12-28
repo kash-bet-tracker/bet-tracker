@@ -13,7 +13,7 @@ export const EXERCISES={
  fly:{name:'High to low cable fly',m:['chest']},
  pushup:{name:'Push-ups',m:['chest'],body:.64},
  barcurl:{name:'Straight bar curl',m:['biceps']},
- hammer:{name:'Hammer curl',m:['biceps','forearms']},
+ hammer:{name:'Single arm hammer curl',m:['biceps','forearms']},
  pullup:{name:'Weighted pull-ups',m:['back'],body:1},
  row:{name:'Rows',m:['back']},
  shrug:{name:'Shrugs',m:['traps']},
