@@ -16,7 +16,7 @@
 <script>try{if(localStorage.getItem("gt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <section class="login" id="login" hidden><div class="hero">
@@ -41,16 +41,25 @@
  <nav aria-label="Sections">
   <a href="#body">Body</a><a href="#workouts">Workouts</a><a href="#runs">Runs</a>
  </nav>
- <button class="btn" id="open-settings" type="button">Settings</button>
 </div></header>
 <p class="wrap small mut" id="sync" role="status" style="padding-top:12px" hidden></p>
 <main class="wrap" id="view"></main>
+<div class="fm" id="menu" data-open="false">
+ <div class="fm-track"></div>
+ <button type="button" class="fm-i fm-t" id="menu-btn" aria-expanded="false" aria-controls="menu-items" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div id="menu-items">
+  <a href="#body" class="fm-i" style="--k:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M5 10.5h14M9.5 10.5V15L8 21M14.5 10.5V15l1.5 6M9.5 15h5"/></svg><span>Body</span></a>
+  <a href="#workouts" class="fm-i" style="--k:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M6.5 6.5v11M9 5v14M15 5v14M17.5 6.5v11M4 9.5v5M20 9.5v5"/></svg><span>Workouts</span></a>
+  <a href="#runs" class="fm-i" style="--k:3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18 6.5l1.5 1.5"/></svg><span>Runs</span></a>
+  <button type="button" id="open-settings" class="fm-i" style="--k:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+ </div>
+</div>
 </div>
 <dialog id="settings" aria-labelledby="set-h"></dialog>
 <div id="tip" role="status" hidden></div>
 <!-- raise v on every change, here and above, so nobody gets a mix of old and new files -->
-<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=4","./body.js":"./body.js?v=4","./strength.js":"./strength.js?v=4","./sync.js":"./sync.js?v=4"}}</script>
+<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=5","./body.js":"./body.js?v=5","./strength.js":"./strength.js?v=5","./sync.js":"./sync.js?v=5"}}</script>
 <script src="supabase.js"></script>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

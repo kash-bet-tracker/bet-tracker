@@ -345,7 +345,15 @@ function openSettings(msg=''){
   state=clean(j);save();week=nowWeek();render();openSettings('Backup restored.');
  };
 }
-$('#open-settings').onclick=()=>openSettings();
+
+/* ---------- menu ---------- */
+const menu=$('#menu'),menuBtn=$('#menu-btn');
+function setMenu(open){menu.dataset.open=open;menuBtn.setAttribute('aria-expanded',open);menuBtn.setAttribute('aria-label',open?'Close menu':'Menu')}
+menuBtn.onclick=()=>setMenu(menu.dataset.open!=='true');
+$$('a.fm-i',menu).forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.dataset.open==='true'){setMenu(false);menuBtn.focus()}});
+$('#open-settings').onclick=()=>{setMenu(false);openSettings()};
 
 /* ---------- routing ---------- */
 let route='';
@@ -353,7 +361,7 @@ function render(){
  if(!user)return;
  hideTip();
  const[v,m]=(location.hash.slice(1)||'body').split('/'),view=['body','workouts','runs'].includes(v)?v:'body';
- $$('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $$('nav a,a.fm-i').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(view==='body')bodyView(Object.hasOwn(MUSCLES,m||'')?m:null);else if(view==='workouts')workoutsView();else runsView();
  if(route&&route!==location.hash)scrollTo(0,0);route=location.hash||'#body';
 }
