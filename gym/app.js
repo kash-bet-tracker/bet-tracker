@@ -169,13 +169,20 @@ function muscleText(pts){
  const v=pts.at(-1).v;return{v:pct(v),c:dir(v)};
 }
 const coreIn=w=>state.core.filter(d=>weekOf(state.start,d)===w).length;
+function hero(){
+ const w=nowWeek(),d=today()<state.start?state.start:today(),lifts=planFor(weekday(d)).length;
+ return `<div class="hero"><a class="pill" href="#workouts" data-today><b>Week ${w}${w<=WEEKS?' of '+WEEKS:''}</b><span>Today: ${DAYS[weekday(d)].title.toLowerCase()}</span></a>
+ <h2>See which muscles<br>are getting stronger</h2><p>Tap the body to open the lifts behind each muscle.</p>
+ <a class="btn main lg" href="#workouts" data-today>${lifts?'Log today’s workout':'Open workouts'}</a></div>`;
+}
 function bodyView(picked){
  const stats=Object.fromEntries(Object.keys(MUSCLES).map(m=>[m,muscleWeeks(state,liftsFor(m))]));
- $('#view').innerHTML=`<div class="bodyview ${picked?'picked':''}">
+ $('#view').innerHTML=`${picked?'':hero()}<div class="frame"><div class="bodyview ${picked?'picked':''}">
  <div class="figs"><div class="switch" role="group" aria-label="Side of the body"><button type="button" data-side="front" aria-pressed="${side==='front'}">Front</button><button type="button" data-side="back" aria-pressed="${side==='back'}">Back</button></div>
  <div class="pair" data-side="${side}">${figure('front',picked)}${figure('back',picked)}</div></div>
- <section>${picked?musclePanel(picked,stats[picked]):`<h2>Strength by muscle</h2><p class="lead">Tap a muscle on the body, or pick one here, to see its lifts and whether you are getting stronger.</p>
- ${Object.entries(MUSCLES).map(([m,name])=>{const t=m==='core'&&!stats.core.length?{v:`${coreIn(nowWeek())} of ${CORE_TARGET}`,c:'mut'}:muscleText(stats[m]);return `<a class="mrow" href="#body/${m}"><b>${name}</b>${spark(stats[m])}<span class="v num ${t.c}">${t.v}</span></a>`}).join('')}`}</section></div>`;
+ <section>${picked?musclePanel(picked,stats[picked]):`<h2 style="margin-bottom:12px">Strength by muscle</h2>
+ ${Object.entries(MUSCLES).map(([m,name])=>{const t=m==='core'&&!stats.core.length?{v:`${coreIn(nowWeek())} of ${CORE_TARGET}`,c:'mut'}:muscleText(stats[m]);return `<a class="mrow" href="#body/${m}"><b>${name}</b>${spark(stats[m])}<span class="v num ${t.c}">${t.v}</span></a>`}).join('')}`}</section></div></div>`;
+ $$('[data-today]').forEach(a=>a.onclick=()=>{week=nowWeek();day=today()<state.start?state.start:today()});
  $$('[data-side]',$('.switch')).forEach(b=>b.onclick=()=>{side=b.dataset.side;$('.pair').dataset.side=side;$$('.switch button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $$('.mus,.near').forEach(g=>{
   const m=g.dataset.m,go=()=>{hideTip();location.hash='#body/'+m};
@@ -199,14 +206,16 @@ function musclePanel(m,pts){
   return `<div class="lift"><div class="top"><h3>${esc(ex.name)}</h3>${d===null?'':`<b class="num ${dir(d)}">${pct(d)}</b>`}</div>
   ${w.length?`<div class="chart" data-lift="${id}"></div><div class="weeks num">${w.map(p=>`<span><span class="mut">Week ${p.week}</span> <b>${setText(ex,p)}</b></span>`).join('')}</div>`:'<p class="small mut">Not logged yet</p>'}
   ${ex.body&&!state.bw&&w.length?`<p class="small mut" style="margin-top:8px">Uses a bodyweight of ${ASSUMED_BW} kg until you enter yours in Settings.</p>`:''}</div>`}).join('')}</div>
- <a class="btn main" style="display:inline-grid;place-items:center;text-decoration:none" href="#workouts">Log a workout</a>`;
+ <a class="btn main" href="#workouts">Log a workout</a>`;
 }
 
 /* ---------- workouts ---------- */
 function weekBar(){
  const d=weekDates(week);
- return `<div class="weekbar"><h2>Week ${week}</h2><span class="mut">${fmtDate(d[0])} to ${fmtDate(d[6])}</span>
- <button class="btn" id="wk-now" type="button" ${week===nowWeek()?'hidden':''}>This week</button><button class="btn" id="wk-prev" type="button" aria-label="Previous week" ${week<=1?'disabled':''}>‹</button><button class="btn" id="wk-next" type="button" aria-label="Next week" ${week>=lastWeek()?'disabled':''}>›</button></div>`;
+ return `<div class="weekbar hero"><button class="btn" id="wk-prev" type="button" aria-label="Previous week" ${week<=1?'disabled':''}>‹</button>
+ <div><h2>Week ${week}</h2><p>${fmtDate(d[0])} to ${fmtDate(d[6])}</p></div>
+ <button class="btn" id="wk-next" type="button" aria-label="Next week" ${week>=lastWeek()?'disabled':''}>›</button>
+ <button class="btn" id="wk-now" type="button" ${week===nowWeek()?'hidden':''}>Go to this week</button></div>`;
 }
 function bindWeekBar(){
  const go=w=>{const off=weekDates(week).indexOf(day);week=w;day=weekDates(w)[Math.max(0,off)];render()};
@@ -219,7 +228,7 @@ function workoutsView(){
  const dates=weekDates(week);if(!dates.includes(day))day=dates.includes(today())?today():dates[0];
  const wd=weekday(day),plan=DAYS[wd],all=lib(),planned=planFor(wd),ids=[...new Set([...planned,...Object.keys(state.logs[day]||{})])].filter(i=>all[i]);
  const run=state.runs.filter(r=>r.date===day),core=coreIn(week);
- $('#view').innerHTML=`${weekBar()}
+ $('#view').innerHTML=`${weekBar()}<div class="frame">
  <div class="days">${dates.map(d=>`<button type="button" class="day ${dayDone(d)?'done':''} ${planFor(weekday(d)).length?'':'rest'}" data-d="${d}" aria-pressed="${d===day}" ${d===today()?'aria-current="date"':''} aria-label="${fmtDate(d,{weekday:'long',day:'numeric',month:'long'})}${dayDone(d)?', logged':''}">${DOW[weekday(d)]}<b>${+d.slice(8)}</b><i></i></button>`).join('')}</div>
  <div class="dayhead"><div><h2>${plan.title}</h2><p class="mut">${fmtDate(day,{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
  ${plan.run||run.length?`<div class="strip"><span>${run.length?run.map(r=>`Ran ${n1(r.km)} km in ${clock(r.sec)}, ${clock(r.sec/r.km)} per km`).join('<br>'):`${RUN_PLAN.km} km run at ${clock(RUN_PLAN.fast)} to ${clock(RUN_PLAN.slow)} per km`}</span><button class="btn" id="logrun" type="button">${run.length?'See runs':'Log run'}</button></div>`:''}
@@ -229,7 +238,7 @@ function workoutsView(){
  <label class="f">Name <input name="name" required maxlength="60" autocomplete="off"></label>
  <label class="f">Muscle <select name="m">${Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <label class="f">Type <select name="t"><option value="">Weight and reps</option><option value="body">Bodyweight</option><option value="timed">Weight and seconds</option></select></label>
- <button class="btn main" type="submit">Add to every ${fmtDate(day,{weekday:'long'})}</button></div></form></details>`;
+ <button class="btn main" type="submit">Add to every ${fmtDate(day,{weekday:'long'})}</button></div></form></details></div>`;
  bindWeekBar();
  $$('.day').forEach(b=>b.onclick=()=>{day=b.dataset.d;render()});
  if($('#logrun'))$('#logrun').onclick=()=>{runDate=day;location.hash='#runs'};
@@ -290,7 +299,7 @@ function runsView(){
  const s=sumRuns(week),p=sumRuns(week-1),list=state.runs.filter(r=>weekOf(state.start,r.date)===week).sort((a,b)=>a.date<b.date?-1:1),dates=weekDates(week);
  const def=runDate||(dates.includes(today())?today():dates[0]);runDate=null;
  const pace=r=>{const v=r.sec/r.km;return `${clock(v)}${v<RUN_PLAN.fast?' <span class="mut small">faster than plan</span>':v>RUN_PLAN.slow?' <span class="mut small">slower than plan</span>':''}`};
- $('#view').innerHTML=`${weekBar()}<div class="runs"><section>
+ $('#view').innerHTML=`${weekBar()}<div class="frame"><div class="runs"><section>
  <p class="big num" style="margin-top:0">${n1(s.km)} km</p><p class="mut">${s.n?`${s.n} run${s.n>1?'s':''}, averaging ${clock(s.sec/s.km)} per km. `:'No runs logged this week. '}${week>1&&(s.n||p.n)?(d=>Math.abs(d)<.05?`Level with week ${week-1}.`:`${n1(Math.abs(d))} km ${d>0?'more':'less'} than week ${week-1}.`)(s.km-p.km):''}</p>
  <div class="sec"><h3>Distance each week</h3><div class="chart" id="rchart"></div></div>
  ${list.length?`<div class="sec"><h3>Week ${week} runs</h3><div class="runline h"><span>Day</span><span>Distance</span><span>Time</span><span>Per km</span><span></span></div>${list.map(r=>`<div class="runline num"><span>${fmtDate(r.date,{weekday:'short',day:'numeric',month:'short'})}</span><span>${n1(r.km)} km</span><span>${clock(r.sec)}</span><span>${pace(r)}</span><button class="del" data-run="${r.id}" aria-label="Delete run">×</button></div>`).join('')}</div>`:''}
@@ -299,7 +308,7 @@ function runsView(){
  <label class="f">Distance in km <input name="km" type="text" inputmode="decimal" value="${RUN_PLAN.km}" autocomplete="off"></label>
  <label class="f">Time <input name="time" type="text" inputmode="text" placeholder="27:30" autocomplete="off"></label>
  <p class="wide small mut" id="pace">Plan is ${clock(RUN_PLAN.fast)} to ${clock(RUN_PLAN.slow)} per km.</p><p class="wide err" id="runerr" role="alert" hidden></p>
- <button class="btn main wide" type="submit">Save run</button></form></div>`;
+ <button class="btn main wide" type="submit">Save run</button></form></div></div>`;
  bindWeekBar();runChart($('#rchart'));
  const f=$('#runform'),read=()=>({km:Number(f.km.value.replace(',','.')),sec:parseTime(f.time.value),date:f.date.value});
  f.oninput=()=>{const r=read();$('#pace').textContent=r.km>0&&r.sec?`That is ${clock(r.sec/r.km)} per km.`:`Plan is ${clock(RUN_PLAN.fast)} to ${clock(RUN_PLAN.slow)} per km.`};

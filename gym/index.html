@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gym tracker</title>
 <meta name="description" content="Track weekly lifts and runs, and see strength change for each muscle.">
-<meta name="theme-color" content="#111b21">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,14 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>try{if((localStorage.getItem("gt_theme")||localStorage.getItem("bt_theme"))==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<script>try{if(localStorage.getItem("gt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section class="login" id="login" hidden><div class="panel">
- <h1>Gym tracker</h1><p class="mut">Use the same email and password as your bet tracker.</p>
+<section class="login" id="login" hidden><div class="hero">
+ <h1>Gym tracker</h1><p>Use the same email and password as your bet tracker.</p><div class="frame panel">
  <form id="pw-form">
   <label class="f">Email <input name="email" type="email" autocomplete="email" required></label>
   <label class="f">Password <input name="password" type="password" autocomplete="current-password" required></label>
@@ -34,7 +34,7 @@
   <div class="row"><button class="btn quiet" type="button" id="resend">Send a new code</button><button class="btn quiet" type="button" id="code-back">Back</button></div>
  </form>
  <p class="err" id="l-err" role="alert" hidden></p>
-</div></section>
+</div></div></section>
 <div id="app" hidden>
 <header><div class="wrap">
  <h1>Gym tracker</h1>
