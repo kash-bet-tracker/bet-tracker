@@ -1,7 +1,7 @@
 {
-  "name": "Bet tracker",
-  "short_name": "Bets",
-  "description": "Track your NBA and football bets in units.",
+  "name": "Kashtracks",
+  "short_name": "Kashtracks",
+  "description": "Your bets and your gym progress in one place.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

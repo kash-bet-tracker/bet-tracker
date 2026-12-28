@@ -1,4 +1,4 @@
-# Gym tracker
+# Kashtracks: gym
 
 Log weekly lifts and runs, and tap a muscle on the body to see its strength change.
 

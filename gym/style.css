@@ -11,7 +11,7 @@ html.light{color-scheme:light;
 --mus-a:#dd7a60;--mus-b:#b8452f;--mus-c:#7a261c;--tendon:#e6dfd8;--tendon-b:#aaa199;--under:#54211b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font:15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button,a,summary{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
@@ -205,3 +205,30 @@ dialog form{display:grid;gap:16px}
  .runline{font-size:14px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Kashtracks: Betting and Gym in one app. This block is the same in index.html and gym/style.css. ===== */
+@view-transition{navigation:auto}
+.ks{display:flex;flex:none;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.ks a{display:grid;place-items:center;min-height:28px;padding:0 14px;border-radius:999px;color:var(--mut);font-size:13px;font-weight:500;text-decoration:none}
+.ks a:hover{color:var(--ink)}
+.ks a[aria-current]{background:linear-gradient(#ffc27a,#ff9a3d 55%,#f07a1a);color:#000}
+/* the same header stays up while the login is checked, so switching doesn't flash an empty page */
+#boot:has(~#login:not([hidden])),#boot:has(~#app:not([hidden])){display:none}
+#boot p{margin:0;padding-top:24px;color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:640px){
+ header .wrap{flex-wrap:wrap!important;padding-top:8px;padding-bottom:8px}
+ .ks{order:9;flex:1 0 100%}
+ .ks a{flex:1;min-height:38px;font-size:14px}
+}
+/* header lined up with the betting page */
+header .wrap{max-width:1160px;padding-left:24px;padding-right:24px;min-height:56px;justify-content:flex-start;gap:14px}
+h1{font-size:17px}
+header h1{background:linear-gradient(var(--ink) 40%,color-mix(in srgb,var(--ink) 60%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+nav{position:static;transform:none;gap:4px}nav a{padding:3px 12px;font-size:13px;font-weight:500}
+.fm{top:calc(5px + env(safe-area-inset-top));right:max(24px,calc(50% - 556px))}
+@media(max-width:640px){
+ header{position:static}
+ header .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:8px}
+ header h1{font-size:16px;min-height:32px;display:flex;align-items:center}
+ .fm{top:auto;right:16px}
+}
