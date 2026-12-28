@@ -1,6 +1,6 @@
 import {START,WEEKS,USUAL_SETS,RUN_PLAN,CORE_TARGET,MUSCLES,EXERCISES,DAYS} from './plan.js';
 import {BODY} from './body.js';
-import {ASSUMED_BW,addDays,weekday,mondayOf,weekOf,validSet,best,liftWeeks,muscleWeeks} from './strength.js';
+import {ASSUMED_BW,addDays,weekday,mondayOf,weekOf,validSet,best,liftWeeks,muscleWeeks,isEndurance} from './strength.js';
 import * as cloud from './sync.js';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -16,7 +16,7 @@ const dir=v=>v>=.05?'up':v<=-.05?'down':'';
 
 /* ---------- data ---------- */
 const KEY='gt_data';
-const blank=()=>({v:1,start:START,bw:null,custom:{},days:{},logs:{},runs:[],core:[]});
+const blank=()=>({v:1,start:START,bw:null,custom:{},days:{},logs:{},runs:[],core:[],endurance:[]});
 // A backup or an older save may be missing or have broken parts; keep only what the page can use.
 function clean(d){
  const s=blank();if(!d||typeof d!=='object')return s;
@@ -31,6 +31,7 @@ function clean(d){
   if(known(id)&&Array.isArray(sets))(s.logs[k]??={})[id]=sets.map(x=>({w:num(x?.w),r:num(x?.r)}));
  if(Array.isArray(d.runs))s.runs=d.runs.filter(r=>r&&iso.test(r.date)&&num(r.km)&&num(r.sec)).map((r,i)=>({id:/^\w+$/.test(r.id)?r.id:'r'+i,date:r.date,km:num(r.km),sec:num(r.sec)}));
  if(Array.isArray(d.core))s.core=[...new Set(d.core.filter(x=>iso.test(x)))];
+ if(Array.isArray(d.endurance))s.endurance=[...new Set(d.endurance.filter(x=>iso.test(x)))].sort();
  return s;
 }
 let state=(()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}})();
@@ -47,11 +48,12 @@ let link=(()=>{try{const l=JSON.parse(localStorage.getItem(SYNC));return{uid:l.u
 const storeLink=()=>{try{localStorage.setItem(SYNC,JSON.stringify(link))}catch(e){}};
 let user=null,busy=null,again=false,lastPull=0;
 const unsent=()=>cloud.changed(clean(state),link.snap);
-const typing=()=>/INPUT|SELECT/.test(document.activeElement?.tagName||'')||!!$('details[open]')||$('#settings').open;
+const typing=()=>!!document.activeElement?.matches('input:not([type=checkbox]),select')||!!$('details[open]')||$('#settings').open;
 function sync(){
  if(!user)return Promise.resolve();
  if(busy){again=true;return busy}
  return busy=(async()=>{
+  await null; // without this, a sync with nothing to do ends before busy is set, and busy would then never clear
   try{
    if(Date.now()-lastPull>4000&&!typing()){
     const local=clean(state),remote=clean(await cloud.pull()),before=JSON.stringify(state);
@@ -163,9 +165,10 @@ function figure(which,picked){
   ${paths(l,`class="skin" fill="url(#${id('m')})"`)}${l.map(d=>`<path fill="url(#${id('f-'+m+'-'+half(d))})" d="${d}"/>`).join('')}${paths(l,'class="glow"')}</g>`).join('')}
  </svg><figcaption>${which==='front'?'Front':'Back'}</figcaption></figure>`;
 }
-const CALC='Strength is your estimated one-rep max, worked out from the weight and reps of your best set each week.';
-function muscleText(pts){
- if(!pts.length)return{v:'Not logged',c:'mut'};
+const CALC='Strength is your estimated one-rep max, worked out from the weight and reps of your best set each week. Endurance sessions are left out.';
+const enduranceOnly=m=>liftsFor(m).some(([id,ex])=>liftWeeks(state,ex,id,true).length);
+function muscleText(pts,m){
+ if(!pts.length)return{v:enduranceOnly(m)?'Endurance':'Not logged',c:'mut'};
  if(pts.length<2)return{v:'Week '+pts[0].week+' set',c:'mut'};
  const v=pts.at(-1).v;return{v:pct(v),c:dir(v)};
 }
@@ -182,13 +185,13 @@ function bodyView(picked){
  <div class="figs"><div class="switch" role="group" aria-label="Side of the body"><button type="button" data-side="front" aria-pressed="${side==='front'}">Front</button><button type="button" data-side="back" aria-pressed="${side==='back'}">Back</button></div>
  <div class="pair" data-side="${side}">${figure('front',picked)}${figure('back',picked)}</div></div>
  <section>${picked?musclePanel(picked,stats[picked]):`<h2 style="margin-bottom:12px">Strength by muscle</h2>
- ${Object.entries(MUSCLES).map(([m,name])=>{const t=m==='core'&&!stats.core.length?{v:`${coreIn(nowWeek())} of ${CORE_TARGET}`,c:'mut'}:muscleText(stats[m]);return `<a class="mrow" href="#body/${m}"><b>${name}</b>${spark(stats[m])}<span class="v num ${t.c}">${t.v}</span></a>`}).join('')}`}</section></div></div>`;
+ ${Object.entries(MUSCLES).map(([m,name])=>{const t=m==='core'&&!stats.core.length?{v:`${coreIn(nowWeek())} of ${CORE_TARGET}`,c:'mut'}:muscleText(stats[m],m);return `<a class="mrow" href="#body/${m}"><b>${name}</b>${spark(stats[m])}<span class="v num ${t.c}">${t.v}</span></a>`}).join('')}`}</section></div></div>`;
  $$('[data-today]').forEach(a=>a.onclick=()=>{week=nowWeek();day=today()<state.start?state.start:today()});
  $$('[data-side]',$('.switch')).forEach(b=>b.onclick=()=>{side=b.dataset.side;$('.pair').dataset.side=side;$$('.switch button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $$('.mus,.near').forEach(g=>{
   const m=g.dataset.m,go=()=>{hideTip();location.hash='#body/'+m};
   g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
-  g.onpointermove=e=>{if(e.pointerType==='mouse')showTip(e.clientX,e.clientY,MUSCLES[m],muscleText(stats[m]).v)};g.onpointerleave=hideTip;
+  g.onpointermove=e=>{if(e.pointerType==='mouse')showTip(e.clientX,e.clientY,MUSCLES[m],muscleText(stats[m],m).v)};g.onpointerleave=hideTip;
  });
  if(!picked)return;
  const pts=stats[picked],c=$('#mchart');
@@ -198,14 +201,14 @@ function bodyView(picked){
 function musclePanel(m,pts){
  const lifts=liftsFor(m),first=pts[0],last=pts.at(-1),prev=pts.at(-2);
  let head;
- if(!pts.length)head=m==='core'?`<div class="empty">Your plan asks for core at least ${CORE_TARGET} times a week. You have done ${coreIn(nowWeek())} this week. Tick it off on any day in Workouts, or add core lifts there to track their strength.</div>`:`<div class="empty">Nothing logged yet. Enter your sets in Workouts and this graph starts with your first week.</div>`;
+ if(!pts.length)head=m==='core'?`<div class="empty">Your plan asks for core at least ${CORE_TARGET} times a week. You have done ${coreIn(nowWeek())} this week. Tick it off on any day in Workouts, or add core lifts there to track their strength.</div>`:enduranceOnly(m)?`<div class="empty">Only endurance sessions so far. They are listed below and don’t count towards strength.</div>`:`<div class="empty">Nothing logged yet. Enter your sets in Workouts and this graph starts with your first week.</div>`;
  else if(!prev)head=`<p class="lead">Week ${first.week} is your starting point. The change shows here after your next week of lifts.</p><div class="chart" id="mchart"></div>`;
  else head=`<p class="big num ${dir(last.v)}">${pct(last.v)}</p><p class="mut">${last.v>=.05?'Stronger':last.v<=-.05?'Weaker':'No change'} since week ${first.week}. ${prev===first?'':(d=>`${dir(d)?(d>0?'Up ':'Down ')+n1(Math.abs(d))+'%':'Level'} since week ${prev.week}.`)(((100+last.v)/(100+prev.v)-1)*100)}</p><div class="chart" id="mchart"></div>`;
  return `<a class="back" href="#body">All muscles</a><h2>${MUSCLES[m]}</h2>${head}
  <div class="sec">${lifts.length&&pts.length?`<h3>${MUSCLES[m]} lifts</h3><p class="small mut" style="margin:4px 0 14px">${CALC}</p>`:''}
- ${lifts.map(([id,ex])=>{const w=liftWeeks(state,ex,id);const d=w.length>1?(w.at(-1).v/w[0].v-1)*100:null;
+ ${lifts.map(([id,ex])=>{const w=liftWeeks(state,ex,id),en=liftWeeks(state,ex,id,true);const d=w.length>1?(w.at(-1).v/w[0].v-1)*100:null;
   return `<div class="lift"><div class="top"><h3>${esc(ex.name)}</h3>${d===null?'':`<b class="num ${dir(d)}">${pct(d)}</b>`}</div>
-  ${w.length?`<div class="chart" data-lift="${id}"></div><div class="weeks num">${w.map(p=>`<span><span class="mut">Week ${p.week}</span> <b>${setText(ex,p)}</b></span>`).join('')}</div>`:'<p class="small mut">Not logged yet</p>'}
+  ${w.length?`<div class="chart" data-lift="${id}"></div><div class="weeks num">${w.map(p=>`<span><span class="mut">Week ${p.week}</span> <b>${setText(ex,p)}</b></span>`).join('')}</div>`:en.length?'':'<p class="small mut">Not logged yet</p>'}${en.length?`<p class="small mut" style="margin-top:10px">Endurance, not in the graph</p><div class="weeks num" style="margin-top:2px">${en.map(p=>`<span><span class="mut">Week ${p.week}</span> <b>${setText(ex,p)}</b></span>`).join('')}</div>`:''}
   ${ex.body&&!state.bw&&w.length?`<p class="small mut" style="margin-top:8px">Uses a bodyweight of ${ASSUMED_BW} kg until you enter yours in Settings.</p>`:''}</div>`}).join('')}</div>
  <a class="btn main" href="#workouts">Log a workout</a>`;
 }
@@ -223,7 +226,8 @@ function bindWeekBar(){
  $('#wk-prev').onclick=()=>go(week-1);$('#wk-next').onclick=()=>go(week+1);
  $('#wk-now').onclick=()=>{week=nowWeek();day=weekDates(week).includes(today())?today():weekDates(week)[0];render()};
 }
-const lastLog=(id,ex,before)=>{const d=Object.keys(state.logs).filter(k=>k<before&&best(ex,state.logs[k][id],state.bw)).sort().at(-1);return d&&{date:d,sets:state.logs[d][id].filter(s=>validSet(ex,s))}};
+// The last session of the same kind, so endurance is compared with endurance and strength with strength.
+const lastLog=(id,ex,before)=>{const d=Object.keys(state.logs).filter(k=>k<before&&isEndurance(state,k)===isEndurance(state,before)&&best(ex,state.logs[k][id],state.bw)).sort().at(-1);return d&&{date:d,sets:state.logs[d][id].filter(s=>validSet(ex,s))}};
 const dayDone=d=>Object.entries(state.logs[d]||{}).some(([id,s])=>best(lib()[id],s,state.bw))||state.runs.some(r=>r.date===d);
 function workoutsView(){
  const dates=weekDates(week);if(!dates.includes(day))day=dates.includes(today())?today():dates[0];
@@ -234,6 +238,7 @@ function workoutsView(){
  <div class="dayhead"><div><h2>${plan.title}</h2><p class="mut">${fmtDate(day,{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
  ${plan.run||run.length?`<div class="strip"><span>${run.length?run.map(r=>`Ran ${n1(r.km)} km in ${clock(r.sec)}, ${clock(r.sec/r.km)} per km`).join('<br>'):`${RUN_PLAN.km} km run at ${clock(RUN_PLAN.fast)} to ${clock(RUN_PLAN.slow)} per km`}</span><button class="btn" id="logrun" type="button">${run.length?'See runs':'Log run'}</button></div>`:''}
  <div class="strip"><label class="chk"><input type="checkbox" id="core" ${state.core.includes(day)?'checked':''}> Core done</label><span class="mut small num" id="corecount">${core} of ${CORE_TARGET} this week</span></div>
+ <div class="strip"><label class="chk"><input type="checkbox" id="endurance" ${isEndurance(state,day)?'checked':''}> Endurance session</label><span class="mut small">${isEndurance(state,day)?'Not counted in strength':'High reps, lighter weight'}</span></div>
  <div class="exs">${ids.map(id=>exCard(id,all[id],planned.includes(id))).join('')}</div>
  <details class="add"><summary>Add an exercise</summary><form id="addex"><div class="formrow">
  <label class="f">Name <input name="name" required maxlength="60" autocomplete="off"></label>
@@ -244,6 +249,7 @@ function workoutsView(){
  $$('.day').forEach(b=>b.onclick=()=>{day=b.dataset.d;render()});
  if($('#logrun'))$('#logrun').onclick=()=>{runDate=day;location.hash='#runs'};
  $('#core').onchange=e=>{state.core=state.core.filter(d=>d!==day);if(e.target.checked)state.core.push(day);save();$('#corecount').textContent=`${coreIn(week)} of ${CORE_TARGET} this week`};
+ $('#endurance').onchange=e=>{state.endurance=state.endurance.filter(d=>d!==day);if(e.target.checked)state.endurance.push(day);save();render();$('#endurance').focus()};
  $$('.ex').forEach(bindEx);
  $('#addex').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target),name=f.get('name').trim(),t=f.get('t');if(!name)return;
@@ -264,6 +270,7 @@ function exCard(id,ex,planned){
 }
 function resText(id,ex){
  const b=best(ex,state.logs[day]?.[id],state.bw),last=lastLog(id,ex,day);if(!b)return '';
+ if(isEndurance(state,day))return '<span class="mut">Endurance set saved</span>';
  if(!last)return '<span class="mut">Starting point saved</span>';
  const d=(b.v/best(ex,last.sets,state.bw).v-1)*100,on=fmtDate(last.date,{weekday:'short',day:'numeric',month:'short'});
  return dir(d)?`<span class="${dir(d)}">${d>0?'Up':'Down'} ${n1(Math.abs(d))}% since ${on}</span>`:`<span class="mut">Level with ${on}</span>`;

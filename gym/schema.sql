@@ -4,6 +4,7 @@ create table public.gym_profile(
  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
  start_date date not null, bodyweight numeric, custom jsonb not null default '{}', days jsonb not null default '{}',
  core jsonb not null default '[]', updated_at timestamptz not null default now());
+-- exercise is an id from plan.js, or '@endurance' (with no sets) to mark the day as an endurance session
 create table public.gym_logs(
  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  day date not null, exercise text not null, sets jsonb not null, updated_at timestamptz not null default now(),

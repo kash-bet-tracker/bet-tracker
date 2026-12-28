@@ -9,17 +9,20 @@ const storage={getItem:k=>box().getItem(k),setItem:(k,v)=>box().setItem(k,v),rem
 export const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage}});
 
 /* ---------- state as rows ---------- */
+// An endurance day is a gym_logs row with this name in place of an exercise and no sets.
+const ENDURANCE='@endurance';
 export function rows(s){
  const out=new Map();
  const custom=Object.fromEntries(Object.entries(s.custom).sort(([a],[b])=>a<b?-1:1));
  out.set('p',{start:s.start,bw:s.bw,custom,days:s.days,core:[...s.core].sort()});
  for(const[d,l]of Object.entries(s.logs))for(const[id,sets]of Object.entries(l))out.set(`l|${d}|${id}`,sets);
+ for(const d of s.endurance)out.set('e|'+d,true);
  for(const r of s.runs)out.set('r|'+r.id,{date:r.date,km:r.km,sec:r.sec});
  return out;
 }
 export function fromRows(m){
- const p=m.get('p'),s={...(p||{}),logs:{},runs:[]};
- for(const[k,v]of m){const[t,a,b]=k.split('|');if(t==='l')(s.logs[a]??={})[b]=v;else if(t==='r')s.runs.push({id:a,...v})}
+ const p=m.get('p'),s={...(p||{}),logs:{},runs:[],endurance:[]};
+ for(const[k,v]of m){const[t,a,b]=k.split('|');if(t==='l')(s.logs[a]??={})[b]=v;else if(t==='e')s.endurance.push(a);else if(t==='r')s.runs.push({id:a,...v})}
  return s;
 }
 // Keys whose value differs between two states.
@@ -44,9 +47,9 @@ async function all(table,cols,...order){
 // Returns null for the profile when this login has never used the gym site.
 export async function pull(){
  const[p,logs,runs]=await Promise.all([sb.from('gym_profile').select('*').maybeSingle().then(ok),all('gym_logs','day,exercise,sets','day','exercise'),all('gym_runs','id,day,km,sec','id')]);
- const s={logs:{},runs:runs.map(r=>({id:r.id,date:r.day,km:r.km,sec:r.sec}))};
+ const s={logs:{},endurance:[],runs:runs.map(r=>({id:r.id,date:r.day,km:r.km,sec:r.sec}))};
  if(p)Object.assign(s,{start:p.start_date,bw:p.bodyweight,custom:p.custom,days:p.days,core:p.core});
- for(const l of logs)(s.logs[l.day]??={})[l.exercise]=l.sets;
+ for(const l of logs)if(l.exercise===ENDURANCE)s.endurance.push(l.day);else(s.logs[l.day]??={})[l.exercise]=l.sets;
  return s;
 }
 export async function push(uid,state,keys){
@@ -55,6 +58,7 @@ export async function push(uid,state,keys){
   const v=R.get(k),[t,a,b]=k.split('|');
   if(t==='p')jobs.push(sb.from('gym_profile').upsert({user_id:uid,start_date:v.start,bodyweight:v.bw,custom:v.custom,days:v.days,core:v.core,updated_at:at}));
   else if(t==='l'){if(v)logs.push({user_id:uid,day:a,exercise:b,sets:v,updated_at:at});else jobs.push(sb.from('gym_logs').delete().eq('user_id',uid).eq('day',a).eq('exercise',b))}
+  else if(t==='e'){if(v)logs.push({user_id:uid,day:a,exercise:ENDURANCE,sets:[],updated_at:at});else jobs.push(sb.from('gym_logs').delete().eq('user_id',uid).eq('day',a).eq('exercise',ENDURANCE))}
   else if(v)runs.push({user_id:uid,id:a,day:v.date,km:v.km,sec:v.sec,updated_at:at});
   else jobs.push(sb.from('gym_runs').delete().eq('user_id',uid).eq('id',a));
  }

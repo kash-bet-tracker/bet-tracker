@@ -20,10 +20,13 @@ export function best(ex,sets,bw){
  for(const s of sets||[]){const v=score(ex,s,bw);if(v>0&&(!b||v>b.v))b={v,w:s.w||0,r:s.r}}
  return b;
 }
-// Best set of one lift in each week: [{week,v,w,r,date}]
-export function liftWeeks(state,ex,id){
+export const isEndurance=(state,date)=>(state.endurance||[]).includes(date);
+// Best set of one lift in each week: [{week,v,w,r,date}]. Endurance sessions are kept apart, because lighter
+// weight there is on purpose and says nothing about strength.
+export function liftWeeks(state,ex,id,endurance=false){
  const by={};
  for(const[date,log]of Object.entries(state.logs)){
+  if(isEndurance(state,date)!==endurance)continue;
   const b=best(ex,log[id],state.bw),wk=weekOf(state.start,date);
   if(b&&wk>=1&&(!by[wk]||b.v>by[wk].v))by[wk]={...b,week:wk,date};
  }
