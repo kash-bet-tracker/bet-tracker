@@ -1,6 +1,6 @@
 import {START,WEEKS,USUAL_SETS,RUN_PLAN,CORE_TARGET,MUSCLES,EXERCISES,DAYS} from './plan.js';
 import {BODY} from './body.js';
-import {ASSUMED_BW,addDays,weekday,weekOf,validSet,best,liftWeeks,muscleWeeks} from './strength.js';
+import {ASSUMED_BW,addDays,weekday,mondayOf,weekOf,validSet,best,liftWeeks,muscleWeeks} from './strength.js';
 import * as cloud from './sync.js';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -21,7 +21,8 @@ const blank=()=>({v:1,start:START,bw:null,custom:{},days:{},logs:{},runs:[],core
 function clean(d){
  const s=blank();if(!d||typeof d!=='object')return s;
  const iso=/^\d{4}-\d\d-\d\d$/,num=x=>x!=null&&x!==''&&Number.isFinite(+x)&&+x>=0?+x:null,obj=x=>x&&typeof x==='object'?x:{};
- if(iso.test(d.start))s.start=d.start;
+ // weeks first ran from Friday 25 December; those saves move to the Monday after
+ if(iso.test(d.start))s.start=d.start==='2026-12-25'?START:mondayOf(d.start);
  s.bw=num(d.bw)||null;
  for(const[id,e]of Object.entries(obj(d.custom)))if(/^c\w+$/.test(id)&&e&&e.name&&MUSCLES[e.m?.[0]])s.custom[id]={name:String(e.name).slice(0,60),m:e.m.filter(m=>MUSCLES[m]),...(e.timed?{timed:true}:{}),...(num(e.body)?{body:num(e.body)}:{})};
  const known=id=>Object.hasOwn(EXERCISES,id)||Object.hasOwn(s.custom,id);
@@ -325,7 +326,7 @@ function runsView(){
 function openSettings(msg=''){
  const d=$('#settings'),light=document.documentElement.classList.contains('light');
  d.innerHTML=`<form method="dialog"><h2 id="set-h">Settings</h2>
- <label class="f">First day of week 1 <input type="date" name="start" value="${state.start}" required></label>
+ <label class="f">Week 1 starts on the Monday of <input type="date" name="start" value="${state.start}" required></label>
  <label class="f">Your bodyweight in kg <input name="bw" type="text" inputmode="decimal" value="${state.bw??''}" placeholder="Used for pull-ups, push-ups and holds"></label>
  <div class="switch" role="group" aria-label="Theme" style="justify-self:start"><button type="button" data-t="dark" aria-pressed="${!light}">Dark</button><button type="button" data-t="light" aria-pressed="${light}">Light</button></div>
  <div><p class="small mut" style="margin-bottom:8px">Your log is saved to your account. You can also keep a copy.</p><div class="row"><button class="btn" type="button" id="dl">Download backup</button><button class="btn" type="button" id="ul">Restore backup</button><input type="file" id="file" accept="application/json,.json" hidden></div></div>
@@ -333,7 +334,7 @@ function openSettings(msg=''){
  <div class="row"><button class="btn main" value="ok">Done</button><button class="btn quiet" type="button" id="logout">Log out</button></div></form>`;
  if(!d.open)d.showModal();
  const f=$('form',d);
- f.start.onchange=()=>{if(f.start.value){state.start=f.start.value;save();week=nowWeek();render()}};
+ f.start.onchange=()=>{if(f.start.value){state.start=f.start.value=mondayOf(f.start.value);save();week=nowWeek();render()}};
  f.bw.oninput=()=>{const raw=f.bw.value.trim().replace(',','.'),v=Number(raw);if(raw===''||(v>=30&&v<=300)){state.bw=raw===''?null:v;save();render()}};
  $$('[data-t]',d).forEach(b=>b.onclick=()=>{const l=b.dataset.t==='light';document.documentElement.classList.toggle('light',l);localStorage.setItem('gt_theme',b.dataset.t);$$('[data-t]',d).forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#dl').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.href=u;a.download=`gym-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e3)};

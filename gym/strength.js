@@ -4,6 +4,7 @@ const DAY=864e5;
 const utc=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
 export const addDays=(s,n)=>new Date(utc(s)+n*DAY).toISOString().slice(0,10);
 export const weekday=s=>new Date(utc(s)).getUTCDay();
+export const mondayOf=s=>addDays(s,-((weekday(s)+6)%7));
 export const weekOf=(start,s)=>Math.floor((utc(s)-utc(start))/DAY/7)+1;
 
 export const validSet=(ex,s)=>!!s&&s.r>0&&(s.w>0||!!ex.body);
