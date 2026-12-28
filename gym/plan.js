@@ -1,6 +1,7 @@
 // Kash's 90 day plan, copied from the notebook. The plan runs 25 Dec 2026 to 25 Mar 2027.
 export const START='2026-12-25';
 export const WEEKS=13;
+export const USUAL_SETS=2; // rows shown for each exercise; Add set gives more
 export const RUN_PLAN={km:5,fast:315,slow:360}; // pace in seconds per km: 5:15 to 6:00
 export const CORE_TARGET=3;
 

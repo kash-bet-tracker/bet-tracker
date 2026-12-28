@@ -1,4 +1,4 @@
-import {START,WEEKS,RUN_PLAN,CORE_TARGET,MUSCLES,EXERCISES,DAYS} from './plan.js';
+import {START,WEEKS,USUAL_SETS,RUN_PLAN,CORE_TARGET,MUSCLES,EXERCISES,DAYS} from './plan.js';
 import {BODY} from './body.js';
 import {ASSUMED_BW,addDays,weekday,weekOf,validSet,best,liftWeeks,muscleWeeks} from './strength.js';
 import * as cloud from './sync.js';
@@ -253,7 +253,7 @@ function workoutsView(){
  };
 }
 function exCard(id,ex,planned){
- const last=lastLog(id,ex,day),sets=state.logs[day]?.[id]||[],rows=Math.max(3,sets.length,0),kg=ex.body?'+ kg':'kg',rep=ex.timed?'seconds':'reps';
+ const last=lastLog(id,ex,day),sets=state.logs[day]?.[id]||[],rows=Math.max(USUAL_SETS,sets.length),kg=ex.body?'+ kg':'kg',rep=ex.timed?'seconds':'reps';
  return `<article class="ex" data-id="${id}"><h3>${esc(ex.name)}</h3>
  <p class="last num">${last?`${fmtDate(last.date,{weekday:'short',day:'numeric',month:'short'})}: ${last.sets.map(s=>setText(ex,s)).join(', ')}`:ex.body&&!ex.timed?'First time. Leave kg blank for bodyweight only.':'First time'}</p>
  <div class="sets"><span class="h">Set</span><span class="h" style="text-align:center">${kg}</span><span class="h" style="text-align:center">${rep}</span><span></span>
@@ -283,7 +283,7 @@ function bindEx(card){
  card.onclick=e=>{
   const del=e.target.dataset.del,a=e.target.dataset.a;
   if(del!=null){const s=cur();s.splice(+del,1);put(s);redraw()}
-  else if(a==='add'){const n=Math.max(3,cur().length)+1,s=cur();while(s.length<n)s.push({w:null,r:null});s.at(-1).keep=true;put(s);$$('input[data-k=w]',redraw()).at(-1).focus()}
+  else if(a==='add'){const n=Math.max(USUAL_SETS,cur().length)+1,s=cur();while(s.length<n)s.push({w:null,r:null});s.at(-1).keep=true;put(s);$$('input[data-k=w]',redraw()).at(-1).focus()}
   else if(a==='copy'){put(lastLog(id,ex,day).sets.map(s=>({...s})));redraw();$(`.day[data-d="${day}"]`).classList.toggle('done',dayDone(day))}
   else if(a==='drop'){
    if(e.target.dataset.sure){const wd=weekday(day);state.days[wd]=planFor(wd).filter(x=>x!==id);save();render()}
