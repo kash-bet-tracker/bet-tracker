@@ -13,7 +13,7 @@
 <script>try{if(localStorage.getItem("bt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23075e54'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ff9a3d' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
 <style>
@@ -708,6 +708,23 @@ button.primary:is(:hover,:active,:focus-visible),button.primary:disabled{color:v
 .login .card h1{margin-bottom:6px}.login .badge{margin:0 0 20px!important}
 .free{color:var(--ink)!important;background:var(--sel)!important;border-color:var(--line)!important}
 html.light .sheet::before{display:none}.sheet::before{top:-40px;height:110px}
+
+/* ===== Orange touches, from the gym page's glow (Kash, 28 Dec). White stays the main text colour. ===== */
+:root{--acc:#ff9a3d;--acc2:#ffb066;--accink:#000;--chl:#ff9a3d;--glow:rgba(255,140,40,.42);
+--btn:linear-gradient(#ffc27a,#ff9a3d 55%,#f07a1a)}
+html.light{--acc:#d9650b;--acc2:#d9650b;--accink:#fff;--chl:#d9650b;--glow:rgba(255,140,40,.3);
+--btn:linear-gradient(#ff9a3d,#d9650b)}
+.quote{color:var(--acc2)!important}html.light .quote{color:var(--acc)!important}
+label input:focus,input:focus{border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(255,154,61,.22)!important}
+::selection{background:rgba(255,154,61,.35)}
+.login .pill i{background:var(--acc)}
+.cell.is-today .d{color:var(--acc)}
+/* bigger, warmer light above the login box and the bet sheet */
+.glow::before,.sheet::before{top:-56px;width:78%;height:120px;background:radial-gradient(closest-side,var(--glow),transparent)}
+.glow::after{content:"";position:absolute;left:50%;top:-2px;width:56%;height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--acc),transparent);filter:blur(1px);opacity:.9;pointer-events:none}
+html.light .sheet::before{display:block;opacity:.6}
+.sheet::before,html.light .sheet::before{display:none!important}
+.tablecard,.chart{box-shadow:0 -12px 34px -16px var(--glow)!important;border-top-color:color-mix(in srgb,var(--acc) 45%,var(--line))!important}
 </style>
 </head>
 <body>
