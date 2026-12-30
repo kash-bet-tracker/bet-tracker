@@ -1159,7 +1159,10 @@ $('next').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear()
 $('tod').addEventListener('click',()=>{const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1);sel=todayS();per='day';renderCal()});
 
 /* ---------- screens ---------- */
-function show(v){view=v;
+function show(v){
+ // a day picked on the calendar is the day Bets opens on
+ if(v==='bets'&&view==='calendar'&&sel){bday=sel;if(!editing)F.date.value=bday}
+ view=v;
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
  $('v-bets').hidden=v!=='bets';$('v-calendar').hidden=v!=='calendar';
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
