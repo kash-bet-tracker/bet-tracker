@@ -750,6 +750,11 @@ html.light .sheet::before{display:block;opacity:.6}
 @media(min-width:1040px){header .ks{order:-1}}
 @media(min-width:641px) and (max-width:1039px){header .wrap{max-width:1160px;padding-left:24px;padding-right:24px;min-height:56px;gap:6px 14px}header h1,header .ks{order:-2}header nav{order:-1;margin-right:auto}header .unit{margin-left:0}}
 @media(max-width:640px){#boot h1{min-height:32px;display:flex;align-items:center}}
+
+/* ===== cashed out bets ===== */
+#f>.fc{grid-column:1/-1}#f>.fc[hidden]{display:none}
+.cash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;line-height:1.25;white-space:nowrap}
+.cash span{font-size:11px;color:var(--mut)}.cash b{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -817,6 +822,7 @@ html.light .sheet::before{display:block;opacity:.6}
    <div class="quick" id="quick" role="group" aria-label="Common stakes"><button type="button" data-u="0.5">0.5u</button><button type="button" data-u="1">1u</button><button type="button" data-u="1.5">1.5u</button><button type="button" data-u="2">2u</button></div>
    <label class="fd">Date <input id="f-date" type="date" required></label>
    <label class="chk fb"><input id="f-free" type="checkbox"> Free bet</label>
+   <label class="fc" id="cashlab" hidden>Cashed out at (£) <input id="f-cash" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave empty if you didn’t"></label>
    <div class="foot">
     <div class="preview" id="f-prev"></div>
     <dl class="pay" id="f-pay"></dl>
@@ -884,7 +890,7 @@ const trim=n=>(Math.round((n+Number.EPSILON)*100)/100).toFixed(2).replace(/\.?0+
 const uS=n=>trim(n)+'u';
 const sg=n=>n>0.004?'+':n<-0.004?'−':'';
 const uSign=n=>sg(n)+trim(Math.abs(n))+'u';
-const gbp=n=>'£'+Math.abs(n).toFixed(2);
+const gbp=n=>'£'+(Math.round(Math.abs(n)*100+1e-6)/100).toFixed(2);
 const gbpSign=n=>sg(n)+gbp(n);
 const cls=n=>n>0.004?'pos':n<-0.004?'neg':'';
 const odds2=n=>(Math.round(n*100)/100).toFixed(2);
@@ -902,8 +908,9 @@ let view='bets',calMonth=(()=>{const t=new Date();return new Date(t.getFullYear(
 
 /* ---------- maths ---------- */
 // free bet: stake isn't yours and isn't paid back, so a win pays stake*(odds-1) and a loss costs nothing
-const profit=b=>b.result==='won'?b.stake*(b.odds-1):b.result==='lost'&&!b.free?-b.stake:0;
-const ret=b=>b.result==='lost'?0:b.free?b.stake*(b.odds-1):b.stake*b.odds;
+// cashed out: b.cash is what the bookmaker paid, in units. The odds and return stay as placed; the money counted is the cash-out
+const profit=b=>b.cash!=null?b.cash-(b.free?0:b.stake):b.result==='won'?b.stake*(b.odds-1):b.result==='lost'&&!b.free?-b.stake:0;
+const ret=b=>b.result==='lost'&&b.cash==null?0:b.free?b.stake*(b.odds-1):b.stake*b.odds;
 function stats(list){
  let won=0,lost=0,staked=0,pl=0,open=0;
  for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}if(!b.free)staked+=b.stake;pl+=profit(b)}
@@ -919,10 +926,12 @@ const inRange=(a,b)=>mine().filter(x=>x.date>=a&&x.date<=b);
 /* ---------- data ---------- */
 function fromRow(r){
  const legs=Array.isArray(r.legs)&&r.legs.length?r.legs.map(l=>l.void?{pick:String(l.pick),void:true}:{pick:String(l.pick)}):[{pick:r.pick}];
- return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at,sport:r.sport==='nba'?'nba':'football',free:!!r.free_bet};
+ // the cash-out sits on the first leg in the database: legs[0].cash_out, in units
+ const co=Array.isArray(r.legs)&&r.legs[0]?r.legs[0].cash_out:null,cash=co!=null&&Number(co)>=0?Number(co):null;
+ return{id:r.id,cash,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at,sport:r.sport==='nba'?'nba':'football',free:!!r.free_bet};
 }
 function toRow(b){
- return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,free_bet:!!b.free,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold',sport:b.sport};
+ return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.cash!=null?b.legs.map((l,i)=>i?l:{...l,cash_out:b.cash}):b.legs,free_bet:!!b.free,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold',sport:b.sport};
 }
 function showErr(m){const e=$('err');e.textContent=m;e.hidden=!m}
 async function load(){
@@ -956,7 +965,7 @@ async function putUnit(v){
 }
 
 /* ---------- form ---------- */
-const F={date:$('f-date'),stake:$('f-stake'),odds:$('f-odds'),free:$('f-free')};
+const F={date:$('f-date'),stake:$('f-stake'),odds:$('f-odds'),free:$('f-free'),cash:$('f-cash')};
 F.date.value=todayS();
 function drawLegs(vals){
  const keep=vals||[...document.querySelectorAll('.leg')].map(l=>({pick:l.querySelector('.lp').value,void:l.classList.contains('void')}));
@@ -985,7 +994,8 @@ function preview(){
  if(ok){t+=fr?` · Returns <b>${uS(s*(o-1))}</b> (${gbp(s*(o-1)*unit)}) if it wins, all profit`:` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
  $('f-prev').innerHTML=t;
 }
-function resetForm(){editing=null;$('f-sp').hidden=sport!=='all';legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-title').textContent='New bet';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;$('f-del').hidden=true;disarm();drawLegs([]);markEditing()}
+const cashText=b=>b.cash==null?'':gbp(b.cash*unit).slice(1);
+function resetForm(){editing=null;$('f-sp').hidden=sport!=='all';legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;F.cash.value='';$('cashlab').hidden=true;$('f-title').textContent='New bet';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;$('f-del').hidden=true;disarm();drawLegs([]);markEditing()}
 $('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{
@@ -994,7 +1004,11 @@ $('f').addEventListener('submit',e=>{
  const o=parseFloat(F.odds.value);
  if(!d||!(s>0)||!(o>=1.01)||legs.some(l=>!l.pick))return;
  const old=editing&&bets.get(editing);
- bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,free:F.free.checked,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:(sport==='all'?fsp:sport)});
+ // an untouched box keeps the exact saved amount, since the box only shows pennies
+ const ct=F.cash.value.trim(),cash=!old||ct===''?null:ct===cashText(old)?old.cash:Math.round(parseFloat(ct)/unit*1e4)/1e4;
+ // counted as a win or a loss by whether it made money; clearing the box opens the bet again
+ const fr=F.free.checked,result=cash!=null?(cash-(fr?0:s)>=0?'won':'lost'):old&&old.cash==null?old.result:null;
+ bday=d;put({cash,id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,free:fr,result,created:old?old.created:new Date().toISOString(),sport:old?old.sport:(sport==='all'?fsp:sport)});
  resetForm();document.querySelector('.lp')?.focus();
 });
 $('f-cancel').addEventListener('click',resetForm);
@@ -1029,14 +1043,14 @@ function renderBets(){
   const st=stats(g.l),dt=pd(g.d);
   const head=`<tr class="day"><td colspan="6"><div class="dayrow"><span>${g.l.length} bet${g.l.length>1?'s':''} · ${st.won} won · ${st.lost} lost</span><span>Day total <span class="${cls(st.pl)}">${uSign(st.pl)} (${gbpSign(st.pl*unit)})</span></span></div></td></tr>`;
   return head+g.l.map(b=>{
-   const r=ret(b),rc=b.result==='won'?'pos':b.result==='lost'?'neg':'',multi=b.legs.length>1;
+   const r=ret(b),co=b.cash!=null,rc=co?'':b.result==='won'?'pos':b.result==='lost'?'neg':'',multi=b.legs.length>1;
    const legsH=b.legs.map(l=>`<span class="lg${l.void?' void':''}"${l.void?' title="Void"':''}><span class="ln">${esc(l.pick)}</span>${multi&&l.odds>=1.01?`<span class="lo2">@${odds2(l.odds)}</span>`:''}</span>`).join('');
    return `<tr class="bet ${b.result||''}${editing===b.id?' editing':''}" data-id="${esc(b.id)}">
 <td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${sport==='all'?`<span class="spi" title="${SPORTS[b.sport]}">${SICON[b.sport]}${SPORTS[b.sport]}</span>`:''}${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
 <td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${b.free?'<span class="free">Free bet</span>':gbp(b.stake*unit)}</span></td>
 <td class="c-od r" data-l="Odds"><span class="v">${multi?odds2(b.odds):trim(b.odds)}</span></td>
 <td class="c-re r" data-l="${b.result?'Return':'To return'}"><span class="v ${rc}">${uS(r)}</span><span class="s">${gbp(r*unit)}</span></td>
-<td class="c-rs"><div class="seg" role="group" aria-label="Result"><button class="w" data-r="won" aria-pressed="${b.result==='won'}">Won</button><button class="l" data-r="lost" aria-pressed="${b.result==='lost'}">Lost</button></div></td>
+<td class="c-rs">${co?`<div class="cash ${cls(profit(b))}"><span>Cashed out at</span><b>${gbp(b.cash*unit)}</b></div>`:`<div class="seg" role="group" aria-label="Result"><button class="w" data-r="won" aria-pressed="${b.result==='won'}">Won</button><button class="l" data-r="lost" aria-pressed="${b.result==='lost'}">Lost</button></div>`}</td>
 <td class="c-x r"><button class="x${armed===b.id?' arm':''}" data-del="1" aria-label="Delete bet">${armed===b.id?'Delete?':'×'}</button></td></tr>`}).join('');
  }).join('');
 }
@@ -1049,7 +1063,7 @@ $('rows').addEventListener('click',e=>{
   else{armed=b.id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderBets()},4000);renderBets()}
   return}
  if(e.target.closest('[data-edit]')){
-  editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;F.free.checked=!!b.free;legCount=b.legs.length;
+  editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;F.free.checked=!!b.free;F.cash.value=cashText(b);$('cashlab').hidden=false;legCount=b.legs.length;
   drawLegs(b.legs.map(l=>({pick:l.pick,void:!!l.void})));
   $('f-title').textContent='Edit bet';$('f-sp').hidden=true;$('f-go').textContent='Save changes';$('f-cancel').hidden=false;disarm();$('f-del').hidden=false;markEditing();{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
   if(!wide.matches)$('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
